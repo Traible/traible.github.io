@@ -170,6 +170,11 @@
   .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2a3c4c; display: inline-block; }
   .term-bar span { margin-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .term pre { margin: 0; padding: 12px 14px 12px; white-space: pre; overflow: hidden; height: 490px; font: inherit; }
+  #migLink .mig-hint { display: inline-block; margin-left: 5px; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; font: 600 10px/1.45 "JetBrains Mono", ui-monospace, Consolas, monospace; vertical-align: 1px; opacity: .55; text-decoration: none; transition: opacity .2s, box-shadow .2s; }
+  #migLink:hover .mig-hint, #migLink:focus-visible .mig-hint { opacity: 1; box-shadow: 0 0 10px rgba(60,200,255,.35); }
+  #migLink .mig-hint b { font-weight: inherit; }
+  #migLink .mig-hint.blink b { animation: migBlink .9s steps(1) 4; }
+  @keyframes migBlink { 50% { opacity: 0; } }
   .term .c0 { color: #1c2b38; }
   .term .c1 { color: #3cc8ff; } .term .c2 { color: #7ee0a8; } .term .c3 { color: #8fa6b6; } .term .c4 { color: #e6f1f8; font-weight: 600; } .term .c5 { color: #f0c36b; }
   .term .cur { display: inline-block; width: 7px; height: 13px; background: #3cc8ff; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
@@ -185,7 +190,7 @@
     @page { size: A4; margin: 12mm 13mm; }
     body { font-size: 10pt; line-height: 1.38; }
     .wrap { max-width: none; padding: 0; }
-    .tools, footer, #bg, .ops, .term { display: none !important; }
+    .tools, footer, #bg, .ops, .term, .mig-hint { display: none !important; }
     .hero { background: none; color: var(--text); padding: 0; margin: 0; border-radius: 0; }
     .hero::before { display: none; }
     h1 { font-size: 24pt; text-shadow: none; }
@@ -655,6 +660,7 @@
 <div class="term" id="term" aria-hidden="true">
   <div class="term-bar"><i></i><i></i><i></i><span>Windows PowerShell — Migrator 2.6.1</span></div>
   <pre id="termOut"></pre>
+  <span id="termNoteSr" hidden>Focus or hover shows a replay of a real Migrator backup run.</span>
   <div class="term-note">Replay of a real run on 30 Nov 2026, sped up ~15×. Numbers from Migrator's own summary and log.</div>
 </div>
 <script>
@@ -750,7 +756,25 @@
         setTimeout(function () { if (!open) { box.style.display = 'none'; } }, 260);
       }, 350);
     }
+    // A small terminal badge hints that the link does something extra (desktop only, hidden in print).
+    if (desk.matches) {
+      var hint = document.createElement('span');
+      hint.className = 'mig-hint'; hint.setAttribute('aria-hidden', 'true'); hint.innerHTML = '&gt;<b>_</b>';
+      link.appendChild(hint);
+      link.setAttribute('aria-describedby', 'termNoteSr');
+      if (!reduce && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          if (es[0].isIntersecting) { hint.classList.add('blink'); io.disconnect(); }
+        }, { threshold: 1 });
+        io.observe(hint);
+      }
+    }
     link.addEventListener('mouseenter', show); link.addEventListener('mouseleave', hide);
+    link.addEventListener('focus', function () { if (link.matches(':focus-visible')) show(); });
+    link.addEventListener('blur', hide);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && open) { clearTimeout(openT); closeT = 0; open = false; lastClose = Date.now(); box.classList.remove('on'); setTimeout(function () { if (!open) box.style.display = 'none'; }, 260); }
+    });
     box.addEventListener('mouseenter', function () { clearTimeout(closeT); });
     box.addEventListener('mouseleave', hide);
     window.addEventListener('scroll', function () { if (open) place(); }, { passive: true });
