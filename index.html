@@ -170,6 +170,7 @@
   .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2a3c4c; display: inline-block; }
   .term-bar span { margin-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .term pre { margin: 0; padding: 12px 14px 12px; white-space: pre; overflow: hidden; height: 490px; font: inherit; }
+  .term .c0 { color: #1c2b38; }
   .term .c1 { color: #3cc8ff; } .term .c2 { color: #7ee0a8; } .term .c3 { color: #8fa6b6; } .term .c4 { color: #e6f1f8; font-weight: 600; } .term .c5 { color: #f0c36b; }
   .term .cur { display: inline-block; width: 7px; height: 13px; background: #3cc8ff; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
@@ -701,7 +702,7 @@
     function bar(p) {
       var n = 14, f = Math.round(p * n);
       var files = Math.round(17156 * p).toLocaleString('en-US');
-      return '  Backing up traib ' + c('c1', '\u2588'.repeat(f)) + c('c3', '\u2591'.repeat(n - f)) + ' ' +
+      return '  Backing up traib ' + c('c1', '\u2588'.repeat(f)) + c('c0', '\u2588'.repeat(n - f)) + ' ' +
         String(Math.round(p * 100)).padStart(3) + '%  40.8 MB/s  ' + files + ' / 17,156';
     }
     function clear() { timers.forEach(clearTimeout); timers = []; }
