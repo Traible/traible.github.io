@@ -185,6 +185,22 @@
   .proj { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .proj h3 { font-size: 16px; font-weight: 600; }
   .proj .go { white-space: nowrap; font-weight: 600; }
+  /* Driftwave mini player preview (desktop hover only) */
+  .dwp {
+    position: fixed; z-index: 20; width: 240px; display: none;
+    background: #0b1016; border: 1px solid #23384a; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(60,200,255,.06);
+    opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s;
+  }
+  .dwp.on { opacity: 1; transform: none; }
+  .dwp-bar { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: #111b25; border-bottom: 1px solid #1d2f3f; color: #8fa6b6; font: 500 11.5px Inter, sans-serif; }
+  .dwp-bar b { color: #e6f1f8; font-weight: 600; }
+  .dwp-screen { width: 240px; height: 440px; overflow: hidden; background: #0b1220; }
+  .dwp-screen iframe { width: 390px; height: 715px; border: 0; transform: scale(.6154); transform-origin: 0 0; display: block; }
+  .dwp-foot { display: block; padding: 10px 12px; text-align: center; font: 600 13px Inter, sans-serif; color: #3cc8ff; background: #111b25; border-top: 1px solid #1d2f3f; }
+  .dwp-foot:hover { text-decoration: none; background: #15222f; }
+  #dwLink .dw-hint { display: inline-block; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; font: 600 10px/1.45 "JetBrains Mono", ui-monospace, Consolas, monospace; vertical-align: 1px; opacity: .55; transition: opacity .2s, box-shadow .2s; }
+  #dwLink:hover .dw-hint, #dwLink:focus-visible .dw-hint { opacity: 1; box-shadow: 0 0 10px rgba(60,200,255,.35); }
   @media print {
     :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
       --bg: #fff; --surface: #fff; --line: #d9e0e6; --text: #0f1b26; --muted: #33434f;
@@ -193,7 +209,7 @@
     @page { size: A4; margin: 12mm 13mm; }
     body { font-size: 10pt; line-height: 1.38; }
     .wrap { max-width: none; padding: 0; }
-    .tools, footer, #bg, .ops, .term, .mig-hint, .screen-only { display: none !important; }
+    .tools, footer, #bg, .ops, .term, .mig-hint, .screen-only, .dwp { display: none !important; }
     .hero { background: none; color: var(--text); padding: 0; margin: 0; border-radius: 0; }
     .hero::before { display: none; }
     h1 { font-size: 24pt; text-shadow: none; }
@@ -352,7 +368,7 @@
         <h3>Driftwave — Discord music bot with its own player</h3>
         <p>Personal project in daily use by real users: a self-hosted bot with a player inside Discord. I own the product, architecture, testing, releases and operations (Docker or native Windows with a PowerShell supervisor, nightly auto-update, CI with 153 tests). Built with Claude Code under my direction.</p>
       </div>
-      <a class="go" href="driftwave/">Live demo →</a>
+      <a class="go" id="dwLink" href="driftwave/">Live demo →</a>
     </div>
   </section>
 
@@ -789,6 +805,58 @@
     });
     box.addEventListener('mouseenter', function () { clearTimeout(closeT); });
     box.addEventListener('mouseleave', hide);
+    window.addEventListener('scroll', function () { if (open) place(); }, { passive: true });
+    window.addEventListener('resize', function () { if (open) place(); });
+  })();
+</script>
+<div class="dwp" id="dwp" aria-hidden="true">
+  <div class="dwp-bar"><span><b>Driftwave</b> · player demo</span><span>demo data</span></div>
+  <div class="dwp-screen"><iframe id="dwFrame" title="Driftwave player demo (phone layout)" tabindex="-1"></iframe></div>
+  <a class="dwp-foot" href="driftwave/" tabindex="-1">Open the project page →</a>
+</div>
+<script>
+  /* Hover "Live demo" (desktop) to try a mini version of the Driftwave player. */
+  (function () {
+    var link = document.getElementById('dwLink'), box = document.getElementById('dwp'), frame = document.getElementById('dwFrame');
+    if (!link || !box) return;
+    var desk = window.matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+    var open = false, openT = 0, closeT = 0;
+    function place() {
+      var w = document.querySelector('.wrap').getBoundingClientRect(), r = link.getBoundingClientRect();
+      var bw = 240, h = box.offsetHeight || 520, left;
+      var top = Math.max(12, Math.min(window.innerHeight - h - 12, r.top - h / 2));
+      if (window.innerWidth - w.right >= bw + 28) left = w.right + 14;      // free margin on the right
+      else if (w.left >= bw + 24) left = w.left - bw - 14;                  // free margin on the left
+      else left = Math.min(r.right + 16, window.innerWidth - bw - 12);     // beside the link
+      box.style.top = top + 'px'; box.style.left = left + 'px';
+    }
+    function ensureFrame() {
+      var doc = null;
+      try { doc = frame.contentDocument; } catch (e) {}
+      // Load on first open; reload if the player was closed inside the demo.
+      if (!frame.getAttribute('src') || (doc && doc.readyState === 'complete' && !doc.getElementById('root'))) frame.src = 'driftwave/demo/?mobile';
+    }
+    function show() {
+      clearTimeout(closeT);
+      if (open || !desk.matches) return;
+      openT = setTimeout(function () {
+        open = true; ensureFrame(); box.style.display = 'block'; place();
+        requestAnimationFrame(function () { box.classList.add('on'); });
+      }, 350);
+    }
+    function close() { open = false; box.classList.remove('on'); setTimeout(function () { if (!open) box.style.display = 'none'; }, 260); }
+    function hide() { clearTimeout(openT); closeT = setTimeout(function () { if (open) close(); }, 900); }  // time to move the mouse across to the preview
+    if (desk.matches) {
+      var hint = document.createElement('span');
+      hint.className = 'dw-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = '▶';
+      link.appendChild(hint);
+    }
+    link.addEventListener('mouseenter', show); link.addEventListener('mouseleave', hide);
+    link.addEventListener('focus', function () { if (link.matches(':focus-visible')) show(); });
+    link.addEventListener('blur', hide);
+    box.addEventListener('mouseenter', function () { clearTimeout(closeT); });
+    box.addEventListener('mouseleave', hide);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { clearTimeout(openT); close(); } });
     window.addEventListener('scroll', function () { if (open) place(); }, { passive: true });
     window.addEventListener('resize', function () { if (open) place(); });
   })();
