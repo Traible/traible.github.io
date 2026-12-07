@@ -182,6 +182,9 @@
   .term-note { padding: 0 14px 10px; color: #6f8596; font-size: 10.5px; }
 
   /* Print / Save as PDF: always light, no backgrounds, compact */
+  .proj { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .proj h3 { font-size: 16px; font-weight: 600; }
+  .proj .go { white-space: nowrap; font-weight: 600; }
   @media print {
     :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
       --bg: #fff; --surface: #fff; --line: #d9e0e6; --text: #0f1b26; --muted: #33434f;
@@ -190,7 +193,7 @@
     @page { size: A4; margin: 12mm 13mm; }
     body { font-size: 10pt; line-height: 1.38; }
     .wrap { max-width: none; padding: 0; }
-    .tools, footer, #bg, .ops, .term, .mig-hint { display: none !important; }
+    .tools, footer, #bg, .ops, .term, .mig-hint, .screen-only { display: none !important; }
     .hero { background: none; color: var(--text); padding: 0; margin: 0; border-radius: 0; }
     .hero::before { display: none; }
     h1 { font-size: 24pt; text-shadow: none; }
@@ -340,6 +343,17 @@
         <li>PC assembly, hardware upgrades, software installation and component-level repair for private clients, on site at their homes and offices.</li>
       </ul>
     </article>
+  </section>
+
+  <section class="screen-only">
+    <h2>Projects</h2>
+    <div class="card proj">
+      <div>
+        <h3>Driftwave — Discord music bot with its own player</h3>
+        <p>Personal project in daily use by real users: a self-hosted bot with a player inside Discord. I own the product, architecture, testing, releases and operations (Docker or native Windows with a PowerShell supervisor, nightly auto-update, CI with 153 tests). Built with Claude Code under my direction.</p>
+      </div>
+      <a class="go" href="driftwave/">Live demo →</a>
+    </div>
   </section>
 
   <section>
