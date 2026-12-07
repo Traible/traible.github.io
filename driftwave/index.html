@@ -92,6 +92,10 @@
   .arch path { stroke: var(--accent); stroke-width: 1.6; fill: none; marker-end: url(#arr); }
   .arch marker path { fill: var(--accent); stroke: none; }
 
+  .flow { margin-top: 14px; padding-left: 18px; font-size: 14.5px; }
+  .flow li { color: var(--muted); }
+  .flow li + li { margin-top: 4px; }
+  .flow strong { color: var(--text); font-weight: 600; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .bugs { display: grid; gap: 14px; }
   .bug h3 { margin-bottom: 8px; }
@@ -176,6 +180,12 @@
         <path d="M650 300 C 450 330, 400 300, 252 285"/>
         <text class="lbl" x="420" y="306">voice audio</text>
       </svg>
+      <ul class="flow">
+        <li><strong>Player ↔ bot server (WebSocket):</strong> the player sends commands (play, like, sleep timer…); the bot streams back live state: track, position, queue, listeners.</li>
+        <li><strong>Bot server → Spotify API (OAuth):</strong> each user's library, playlists, likes and track metadata.</li>
+        <li><strong>Bot server → Discord:</strong> slash commands, buttons and the voice channel status; the player uses Discord's Embedded App SDK for sign-in and invites.</li>
+        <li><strong>Bot server → Lavalink → voice channel:</strong> Lavalink plays the audio into the Discord voice channel; the bot controls play, seek and volume and reacts to track end and stuck events.</li>
+      </ul>
     </div>
   </section>
 
