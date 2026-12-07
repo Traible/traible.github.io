@@ -76,7 +76,6 @@
   .tab { font: 500 13.5px Inter, sans-serif; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
   .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .full { margin-left: auto; align-self: center; font: 500 13.5px Inter, sans-serif; }
   .stage { background: #070b12; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; display: flex; justify-content: center; }
   .stage iframe { display: block; border: 0; width: 100%; height: 640px; background: #0b1220; transition: width .25s; }
   .stage.phone { padding: 18px 0; }
@@ -127,7 +126,6 @@
       <button class="tab" role="tab" aria-selected="true" data-src="demo/" data-phone="0">Host view</button>
       <button class="tab" role="tab" aria-selected="false" data-src="demo/?listen" data-phone="0">Listener view</button>
       <button class="tab" role="tab" aria-selected="false" data-src="demo/?mobile" data-phone="1">Phone</button>
-      <a class="full" id="full" href="demo/" target="_blank" rel="noopener">Open full screen ↗</a>
     </div>
     <div class="stage" id="stage">
       <iframe id="demo" src="demo/" title="Driftwave player demo" loading="lazy"></iframe>
@@ -253,7 +251,7 @@
       t.addEventListener('click', function () {
         tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
         stage.classList.toggle('phone', t.dataset.phone === '1');
-        frame.src = t.dataset.src; document.getElementById('full').href = t.dataset.src;
+        frame.src = t.dataset.src;
       });
     });
   })();
