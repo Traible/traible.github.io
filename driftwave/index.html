@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Driftwave — Artem Osadchyi</title>
-<meta name="description" content="Driftwave: a self-hosted Discord music bot with its own player inside Discord. Personal project by Artem Osadchyi — product, architecture, testing, deployment and operations.">
+<meta name="description" content="Driftwave: a self-hosted music player for listening together, in the browser, on a phone and inside Discord. Personal project by Artem Osadchyi — product, architecture, testing, deployment and operations.">
 <meta property="og:title" content="Driftwave — personal project by Artem Osadchyi">
-<meta property="og:description" content="Self-hosted Discord music bot with an in-Discord player. Live demo on demo data.">
+<meta property="og:description" content="Self-hosted music player for listening together: browser, phone and Discord. Live demo on demo data.">
 <meta property="og:image" content="https://traible.github.io/header.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d14'/%3E%3Cg fill='%233cc8ff'%3E%3Crect x='6' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='10.5' y='10' width='3' height='12' rx='1.5'/%3E%3Crect x='15' y='7' width='3' height='18' rx='1.5'/%3E%3Crect x='19.5' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='24' y='9' width='3' height='14' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -120,8 +121,8 @@
   <header class="hero">
     <a class="back" href="../">← Artem Osadchyi · CV</a>
     <h1>Driftwave</h1>
-    <div class="role">Personal project · Discord music bot with its own player</div>
-    <p>A private music bot for a small Discord server. It plays a person's Spotify library in a voice channel, and everyone controls it from a player that runs inside Discord: queue, likes, lyrics, sleep timer, volume. Listeners can also hear the music right in that player, with their own volume and an equalizer. It runs in production on a Windows laptop at home, and a few people use it every day.</p>
+    <div class="role">Personal project · Self-hosted music player</div>
+    <p>A private music player for a small group of friends. It plays a person's Spotify library in the browser, on a phone or inside Discord, and friends join by a link to hear the same song at the same moment, each with their own volume and equalizer. It runs in production on a Windows laptop at home, and a few people use it every day.</p>
   </header>
 
   <section>
@@ -130,23 +131,25 @@
       <button class="tab" role="tab" aria-selected="true" data-src="demo/" data-phone="0">Host view</button>
       <button class="tab" role="tab" aria-selected="false" data-src="demo/?listen" data-phone="0">Listener view</button>
       <button class="tab" role="tab" aria-selected="false" data-src="demo/?mobile" data-phone="1">Phone</button>
+      <button class="tab" role="tab" aria-selected="false" data-src="demo/?music" data-phone="0">My music</button>
+      <button class="tab" role="tab" aria-selected="false" data-src="demo/?visitor" data-phone="0">New guest</button>
     </div>
     <div class="stage" id="stage">
       <iframe id="demo" src="demo/" title="Driftwave player demo" loading="lazy"></iframe>
     </div>
-    <p class="note">The player above is interactive: try the queue, likes, discovery modes, sleep timer and volume. Press play to hear the songs inside the player (<strong>Listen here</strong> is on), and open the <strong>Equalizer</strong> (on a computer). It is the real player (v2.3.12) running on demo data, with no bot behind it. Listen here plays the official 30-second previews of the songs from <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>, fetched from Deezer only once you press play, through the player's own equalizer, bass boost, limiter and spectrum. Cover art and lyrics are left out. The production player is in Russian; the demo is in English.</p>
+    <p class="note">Press play, then try the search, the queue, the lyrics and the equalizer (<strong>Sound</strong>). This is the real player (v2.9.21) on demo data, with no server behind it. The sound is the official 30-second previews from <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>, fetched only once you press play. The covers and lyrics are made up for the demo, and so are the people, playlists and quality labels.</p>
   </section>
 
   <section>
     <h2>What it does</h2>
     <div class="card">
       <ul class="list">
-        <li><strong>Your Spotify library in a voice channel:</strong> Liked Songs or any playlist, shuffled without repeats and remembered across restarts. Songs added in Spotify join the queue by themselves.</li>
-        <li><strong>Discovery:</strong> only my tracks, 50/50, or only new tracks in the style of the current source; liked and disliked songs are never offered again.</li>
-        <li><strong>Likes go to the right person:</strong> a listener's like is saved to their own Spotify, not the host's; a dislike skips the song and keeps it out of that session.</li>
-        <li><strong>Listen here:</strong> the music plays inside each person's player, in step with everyone else, with personal volume; on a computer an equalizer, a limiter and a live spectrum. It works even with no voice channel and shows the track on a phone's lock screen.</li>
-        <li><strong>Even loudness:</strong> every track is measured (EBU R128) and played at the same level.</li>
-        <li><strong>Also:</strong> time-synced lyrics, a sleep timer that fades out, personal sessions from DMs, and a monthly and yearly recap in the server.</li>
+        <li><strong>Listening together:</strong> friends open a link and hear the same music in step, with no account and nothing to install. A phone call silences only the person who got it.</li>
+        <li><strong>One player everywhere:</strong> a browser, a phone's home screen or inside Discord, in English and Russian. Open on several devices, one plays and the others work as its remote.</li>
+        <li><strong>Your own music:</strong> a Spotify library, playlists kept in the player, or a few favourite artists for a guest without Spotify, plus new songs in the same style.</li>
+        <li><strong>Likes go to the right person:</strong> each like is saved to that person's own library, not the host's.</li>
+        <li><strong>Sound:</strong> every track plays at the same loudness (EBU R128), with an equalizer, a limiter and a live spectrum.</li>
+        <li><strong>Also:</strong> search, time-synced lyrics, a sleep timer, and a voice channel mode for a Discord server.</li>
       </ul>
     </div>
   </section>
@@ -154,13 +157,13 @@
   <section class="arch">
     <h2>How it works</h2>
     <div class="card">
-      <svg viewBox="0 0 900 490" role="img" aria-label="Architecture: the player inside Discord and Discord itself talk to the bot server; the bot uses Spotify, Deezer and LRCLIB, keeps its data in SQLite and prepares audio files; Lavalink streams them to the voice channel, or each player plays them itself (Listen here). A Windows host runs it all with a supervisor, tray icon, updater and Tailscale Funnel.">
+      <svg viewBox="0 0 900 490" role="img" aria-label="Architecture: the player, in a browser, on a phone or inside Discord, and Discord itself talk to the server; the server uses Spotify, Deezer and LRCLIB, keeps its data in SQLite and prepares audio files; each player plays them itself, or Lavalink streams them to a Discord voice channel. A Windows host runs it all with a supervisor, tray icon, updater and Tailscale Funnel.">
         <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 
         <rect class="box" x="20" y="30" width="230" height="80" rx="12"/>
-        <text x="40" y="60">Player (Discord Activity)</text>
-        <text class="sub" x="40" y="82">React · Web Audio engine</text>
-        <text class="sub" x="40" y="99">equalizer, limiter, spectrum</text>
+        <text x="40" y="60">Player (React)</text>
+        <text class="sub" x="40" y="82">browser · phone · Discord</text>
+        <text class="sub" x="40" y="99">Web Audio: equalizer, spectrum</text>
 
         <rect class="box" x="20" y="150" width="230" height="70" rx="12"/>
         <text x="40" y="180">Discord</text>
@@ -168,13 +171,13 @@
 
         <rect class="box" x="20" y="300" width="230" height="70" rx="12"/>
         <text x="40" y="330">Discord voice channel</text>
-        <text class="sub" x="40" y="351">where everyone listens</text>
+        <text class="sub" x="40" y="351">optional: the bot plays there</text>
 
         <rect class="box main" x="335" y="30" width="230" height="120" rx="12"/>
-        <text x="355" y="62">Bot server</text>
-        <text class="sub" x="355" y="84">Node 24 · TypeScript · discord.js</text>
+        <text x="355" y="62">Server</text>
+        <text class="sub" x="355" y="84">Node.js 24+ · TypeScript</text>
         <text class="sub" x="355" y="103">HTTP + WebSocket API</text>
-        <text class="sub" x="355" y="122">SQLite: queue, likes, stats</text>
+        <text class="sub" x="355" y="122">SQLite: queues, likes, playlists</text>
 
         <rect class="box" x="335" y="200" width="230" height="90" rx="12"/>
         <text x="355" y="230">Audio pipeline</text>
@@ -187,7 +190,7 @@
 
         <rect class="box" x="650" y="95" width="230" height="60" rx="12"/>
         <text x="670" y="121">Deezer API</text>
-        <text class="sub" x="670" y="141">similar artists for discovery</text>
+        <text class="sub" x="670" y="141">search, similar artists</text>
 
         <rect class="box" x="650" y="170" width="230" height="60" rx="12"/>
         <text x="670" y="196">LRCLIB</text>
@@ -223,12 +226,13 @@
         <text class="lbl" x="400" y="344">Opus audio</text>
       </svg>
       <ul class="flow">
-        <li><strong>Player ↔ bot server (WebSocket):</strong> the player sends commands (play, like, sleep timer…); the bot streams back live state: track, position, queue, listeners.</li>
-        <li><strong>Bot server ↔ Discord:</strong> slash commands, buttons and the voice channel status; the owner gets alerts and can ask for status, logs, a restart or an update by DM. The player uses Discord's Embedded App SDK for sign-in and invites.</li>
-        <li><strong>Bot server → Spotify, Deezer, LRCLIB:</strong> each user's library, playlists and likes (OAuth); similar artists for discovery; time-synced lyrics.</li>
+        <li><strong>Player ↔ server (WebSocket):</strong> the player sends commands (play, like, sleep timer…); the server streams back live state: track, position, queue, listeners.</li>
+        <li><strong>Who gets in:</strong> Discord sign-in inside Discord; a one-time code in a browser; a room link for friends. There are no passwords to leak, and access is checked again on every visit.</li>
+        <li><strong>Server ↔ Discord:</strong> commands, buttons and the voice channel; the owner gets alerts and can ask for status, logs, a restart or an update by DM.</li>
+        <li><strong>Server → Spotify, Deezer, LRCLIB:</strong> each user's library, playlists and likes (OAuth); search and similar artists; time-synced lyrics.</li>
         <li><strong>Audio pipeline:</strong> Spotify gives metadata, not audio, so each track is matched to an audio source by title, artists and length, trimmed of silence, measured for loudness and cached; the next track is prepared ahead.</li>
-        <li><strong>Two ways to hear it:</strong> Lavalink streams the file to the voice channel, or each player fetches it and plays it through its own Web Audio engine (Listen here). The bot keeps the time, so everyone stays in step, with or without a voice channel.</li>
-        <li><strong>Host:</strong> a PowerShell supervisor runs it all as a scheduled task, restarts crashed services and writes logs; the updater installs new GitHub releases when nobody is listening; Tailscale Funnel gives the HTTPS address Discord and Spotify need.</li>
+        <li><strong>Two ways to hear it:</strong> each player fetches the file and plays it through its own Web Audio engine, or Lavalink streams it to a Discord voice channel. The server keeps the time, so everyone stays in step.</li>
+        <li><strong>Host:</strong> a PowerShell supervisor runs it all as a scheduled task, restarts crashed services and writes logs; the updater installs new GitHub releases when nobody is listening; Tailscale Funnel gives the public HTTPS address.</li>
       </ul>
     </div>
   </section>
@@ -241,23 +245,25 @@
         <ul class="list" style="margin-top:8px">
           <li>Two setups from one config: <strong>Docker Compose</strong>, or a <strong>native Windows</strong> install without Docker.</li>
           <li>On Windows a <strong>PowerShell supervisor</strong> runs as a scheduled task: starts the services, restarts them after a crash, writes rotating logs.</li>
-          <li>A <strong>tray icon</strong> shows the state and update progress; open players <strong>reconnect on their own</strong> after an update, a restart or a network drop.</li>
-          <li><strong>Monitoring by DM:</strong> the bot messages its owner when something breaks; status, logs, restart and update can be asked for from Discord.</li>
+          <li>A <strong>tray icon</strong> shows the state and update progress; open players <strong>reconnect on their own</strong> after a restart or a network drop, and reload themselves after an update when nobody would notice.</li>
+          <li><strong>Monitoring by DM:</strong> the bot messages its owner when something breaks or the computer can't keep up.</li>
+          <li><strong>Backups:</strong> the database is copied daily and before every update; an encrypted copy (AES-256) goes to a private off-site repository, with a restore script.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Updates &amp; releases</h3>
         <ul class="list" style="margin-top:8px">
-          <li><strong>Auto-update</strong> from GitHub Releases when nobody is listening; installs only newer versions, rolls back if the new one doesn't start, reports the outcome by DM.</li>
-          <li><strong>CI on GitHub Actions</strong> (on Windows): type check, 400+ automated tests, build, and a PowerShell 5.1 syntax and encoding check before every release.</li>
-          <li>Small, frequent releases, each tested against <strong>production logs</strong> and feedback from real users.</li>
+          <li><strong>Auto-update</strong> from GitHub Releases when nobody is listening; checks the package's checksum, rolls back if the new version doesn't start, reports the outcome by DM.</li>
+          <li><strong>A few seconds of silence</strong> instead of 30–48: most updates now replace only the server and leave the audio service running.</li>
+          <li><strong>CI on GitHub Actions</strong> (Linux and Windows, Node.js 26 and 24): type check, 951 automated tests, build, and a PowerShell 5.1 syntax and encoding check.</li>
+          <li><strong>Test builds</strong> go to a separate channel first; one message installs one, another goes back to the stable version.</li>
         </ul>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>Bugs found from production logs</h2>
+    <h2>Bugs tracked down</h2>
     <div class="bugs">
       <div class="card bug">
         <h3>The queue stopped refilling</h3>
@@ -276,11 +282,19 @@
         </dl>
       </div>
       <div class="card bug">
-        <h3>A stale “now playing” status</h3>
+        <h3>An iPhone replayed the old spot after a seek</h3>
         <dl>
-          <dt>Symptom</dt><dd>After the sleep timer ended the session, the voice channel kept showing the last song.</dd>
-          <dt>Cause</dt><dd>Discord only lets a bot change a channel's status while it is in the channel, and the bot cleared it after leaving.</dd>
-          <dt>Fix</dt><dd>Clear the status before leaving, with a 2-second cap so a slow API can't block it — for every way the bot can leave.</dd>
+          <dt>Symptom</dt><dd>Jump to another place in a song on an iPhone, and up to 1.5 seconds of the old place sounded first.</dd>
+          <dt>Cause</dt><dd>Safari plays out what it has already buffered. Muting didn't help: it waits, and plays the leftover as soon as the sound is let through again.</dd>
+          <dt>Fix</dt><dd>I had the phone measure it on a small test page instead of guessing. Reopening the file at the new position leaves nothing behind, so on iPhones every seek does that.</dd>
+        </dl>
+      </div>
+      <div class="card bug">
+        <h3>Clean-up could delete the only copy of a file</h3>
+        <dl>
+          <dt>Symptom</dt><dd>Found in an audit: when a new album couldn't be filed, the import reported it as set aside, but could delete it.</dd>
+          <dt>Cause</dt><dd>Windows refuses to move a file that an antivirus or a media player has open. The import ignored that failure and then cleared its work folder, originals included.</dd>
+          <dt>Fix</dt><dd>What couldn't be moved is never deleted. The updater got the same rule: it removes only what belongs to the app and leaves the owner's files alone.</dd>
         </dl>
       </div>
       <div class="card bug">

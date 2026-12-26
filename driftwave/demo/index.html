@@ -2,11 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0d0c12" />
+    <!-- The page itself and Deezer's previews; the browser refuses anything else. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src blob: data:; connect-src blob: data: https://*.dzcdn.net; worker-src 'self' blob:; base-uri 'none'; form-action 'none'" />
+    <link rel="icon" href="./assets/icon-192-BTZm3qRg.png" />
     <title>Driftwave — player demo</title>
-    <meta name="robots" content="noindex">
-    <script type="module" crossorigin src="./assets/index-C5uxJhZi.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-gs5lipiT.css">
+    <script type="module" crossorigin src="./assets/index-UFqwv6eI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B9z4A1WD.css">
   </head>
   <body>
     <div id="root"></div>
