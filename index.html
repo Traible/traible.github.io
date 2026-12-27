@@ -200,6 +200,30 @@
   .dwp-screen iframe { width: 390px; height: calc(var(--dw-h) / var(--dw-s)); border: 0; transform: scale(var(--dw-s)); transform-origin: 0 0; display: block; }
   .dwp-foot { display: block; padding: 10px 12px; text-align: center; font: 600 13px Inter, sans-serif; color: #3cc8ff; background: #111b25; border-top: 1px solid #1d2f3f; }
   .dwp-foot:hover { text-decoration: none; background: #15222f; }
+  .dwp-bar button { margin: -3px -4px -3px 6px; }
+  .dwp-bar button, .dwm button { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: #8fa6b6; cursor: pointer; border-radius: 8px; }
+  .dwp-bar button { width: 24px; height: 24px; }
+  .dwp-bar button:hover, .dwm button:hover { color: #e6f1f8; background: #1d2f3f; }
+  .dwp-bar button:focus-visible, .dwm button:focus-visible { outline: 2px solid #3cc8ff; outline-offset: 1px; }
+  .dwp-bar svg, .dwm svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+  /* What the preview folds into while its music plays: always in sight, with pause and close. */
+  .dwm {
+    position: fixed; right: 14px; bottom: 14px; z-index: 20; display: flex; align-items: center; gap: 4px;
+    width: 310px; max-width: calc(100vw - 28px); padding: 8px; box-sizing: border-box;
+    background: #0b1016; border: 1px solid #23384a; border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(60,200,255,.06);
+    opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .25s, transform .25s, visibility .25s;
+  }
+  .dwm.on { opacity: 1; visibility: visible; transform: none; }
+  .dwm .dwm-open { flex: 1; min-width: 0; justify-content: flex-start; gap: 10px; padding: 2px; text-align: left; font: 500 12px/1.35 Inter, sans-serif; }
+  .dwm img { width: 40px; height: 40px; border-radius: 7px; object-fit: cover; background: #15222f; flex: none; }
+  .dwm .dwm-text { min-width: 0; }
+  .dwm .dwm-text b, .dwm .dwm-text span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dwm .dwm-text b { color: #e6f1f8; font-weight: 600; font-size: 13px; }
+  .dwm .dwm-btn { flex: none; width: 34px; height: 34px; }
+  .dwm #dwmPlay { color: #3cc8ff; }
+  body.dwm-on .ops { bottom: 86px; }
+  @media (prefers-reduced-motion: reduce) { .dwp, .dwm { transition: none; } }
   #dwLink .dw-hint { display: inline-block; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; font: 600 10px/1.45 "JetBrains Mono", ui-monospace, Consolas, monospace; vertical-align: 1px; opacity: .55; transition: opacity .2s, box-shadow .2s; }
   #dwLink:hover .dw-hint, #dwLink:focus-visible .dw-hint { opacity: 1; box-shadow: 0 0 10px rgba(60,200,255,.35); }
   @media print {
@@ -210,7 +234,7 @@
     @page { size: A4; margin: 12mm 13mm; }
     body { font-size: 10pt; line-height: 1.38; }
     .wrap { max-width: none; padding: 0; }
-    .tools, footer, #bg, .ops, .term, .mig-hint, .screen-only, .dwp { display: none !important; }
+    .tools, footer, #bg, .ops, .term, .mig-hint, .screen-only, .dwp, .dwm { display: none !important; }
     .hero { background: none; color: var(--text); padding: 0; margin: 0; border-radius: 0; }
     .hero::before { display: none; }
     h1 { font-size: 24pt; text-shadow: none; }
@@ -811,17 +835,52 @@
   })();
 </script>
 <div class="dwp" id="dwp" aria-hidden="true">
-  <div class="dwp-bar"><span><b>Driftwave</b> · player demo</span><span>demo data</span></div>
+  <div class="dwp-bar"><span><b>Driftwave</b> · demo data</span><button type="button" id="dwFold" aria-label="Close the player" title="Close the player"></button></div>
   <div class="dwp-screen"><iframe id="dwFrame" title="Driftwave player demo (phone layout)" tabindex="-1"></iframe></div>
   <a class="dwp-foot" href="driftwave/" tabindex="-1">Open the project page →</a>
 </div>
+<div class="dwm" id="dwm" role="region" aria-label="Driftwave demo, now playing">
+  <button type="button" class="dwm-open" id="dwmOpen" title="Open the player"><img id="dwmArt" alt=""><span class="dwm-text"><b id="dwmTitle"></b><span id="dwmArtist"></span></span></button>
+  <button type="button" class="dwm-btn" id="dwmPlay"></button>
+  <button type="button" class="dwm-btn" id="dwmClose" aria-label="Stop the music and close" title="Stop the music and close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 7.1 16.9 5.7 12 10.6 7.1 5.7 5.7 7.1l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg></button>
+</div>
 <script>
-  /* Hover "Live demo" (desktop) to try a mini version of the Driftwave player. */
+  /* Hover "Live demo" (desktop) to try a mini version of the Driftwave player. While its music plays it never
+     just disappears: it folds into a small bar in the corner, with pause, open and close. */
   (function () {
-    var link = document.getElementById('dwLink'), box = document.getElementById('dwp'), frame = document.getElementById('dwFrame');
-    if (!link || !box) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var link = $('dwLink'), box = $('dwp'), frame = $('dwFrame'), mini = $('dwm'), fold = $('dwFold');
+    if (!link || !box || !mini) return;
+    var ICON = {
+      play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', down: 'M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z',
+      close: 'M18.3 7.1 16.9 5.7 12 10.6 7.1 5.7 5.7 7.1l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z'
+    };
     var desk = window.matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
-    var open = false, openT = 0, closeT = 0;
+    var open = false, folded = false, corner = false, openT = 0, closeT = 0;
+    // The demo is a page of this site, so what it plays can be read from it, and its own button pressed.
+    function doc() { try { return frame.contentDocument; } catch (e) { return null; } }
+    function button() { var d = doc(); return d && d.querySelector('.play-btn'); }
+    function media() { try { return frame.contentWindow.navigator.mediaSession || null; } catch (e) { return null; } }
+    function playing() { var m = media(); return !!(m && button() && m.metadata && m.playbackState === 'playing'); }
+    function face(el, name, label) {
+      if (el.getAttribute('data-icon') === name) return;
+      el.setAttribute('data-icon', name); el.setAttribute('aria-label', label); el.title = label;
+      el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[name] + '"/></svg>';
+    }
+    function draw() {
+      var on = playing(), m = media(), t = m && m.metadata;
+      face(fold, on ? 'down' : 'close', on ? 'Minimize the player' : 'Close the player');
+      if (!folded) return;
+      if (!button()) { unfold(); return; }  // the demo's session is over (its sleep timer, for one): nothing left to control
+      face($('dwmPlay'), on ? 'pause' : 'play', on ? 'Pause' : 'Play');
+      if (!t) return;
+      var art = t.artwork && t.artwork[0] ? t.artwork[0].src : '';
+      if (art && $('dwmArt').src !== art) $('dwmArt').src = art;
+      if ($('dwmTitle').textContent !== t.title) $('dwmTitle').textContent = t.title;
+      if ($('dwmArtist').textContent !== t.artist) $('dwmArtist').textContent = t.artist;
+    }
+    function toFold() { folded = true; draw(); if (folded) { mini.classList.add('on'); document.body.classList.add('dwm-on'); } }
+    function unfold() { folded = false; mini.classList.remove('on'); document.body.classList.remove('dwm-on'); }
     function place() {
       var w = document.querySelector('.wrap').getBoundingClientRect(), r = link.getBoundingClientRect();
       // Size the mini player to the screen: ~60% of the window height, phone proportions.
@@ -830,27 +889,33 @@
       box.style.setProperty('--dw-h', sh + 'px'); box.style.setProperty('--dw-w', bw + 'px'); box.style.setProperty('--dw-s', (bw / 390).toFixed(4));
       var h = box.offsetHeight || sh + 80, left;
       var top = Math.max(12, Math.min(window.innerHeight - h - 12, r.top - h / 2));
-      if (window.innerWidth - w.right >= bw + 28) left = w.right + 14;      // free margin on the right
+      if (corner) { top = Math.max(12, window.innerHeight - h - 14); left = document.documentElement.clientWidth - bw - 16; }  // opened from the bar: where the bar was
+      else if (window.innerWidth - w.right >= bw + 28) left = w.right + 14; // free margin on the right
       else if (w.left >= bw + 24) left = w.left - bw - 14;                  // free margin on the left
       else left = Math.min(r.right + 16, window.innerWidth - bw - 12);     // beside the link
       box.style.top = top + 'px'; box.style.left = left + 'px';
     }
     function ensureFrame() {
-      var doc = null;
-      try { doc = frame.contentDocument; } catch (e) {}
+      var d = doc();
       // Load on first open; reload if the player was closed inside the demo.
-      if (!frame.getAttribute('src') || (doc && doc.readyState === 'complete' && !doc.getElementById('root'))) frame.src = 'driftwave/demo/?mobile';
+      if (!frame.getAttribute('src') || (d && d.readyState === 'complete' && !d.getElementById('root'))) frame.src = 'driftwave/demo/?mobile';
+    }
+    function present(atCorner) {
+      clearTimeout(openT); clearTimeout(closeT);
+      open = true; corner = atCorner; unfold(); ensureFrame(); draw(); box.style.display = 'block'; place();
+      requestAnimationFrame(function () { if (open) box.classList.add('on'); });
     }
     function show() {
-      clearTimeout(closeT);
+      clearTimeout(closeT); clearTimeout(openT);
       if (open || !desk.matches) return;
-      openT = setTimeout(function () {
-        open = true; ensureFrame(); box.style.display = 'block'; place();
-        requestAnimationFrame(function () { box.classList.add('on'); });
-      }, 350);
+      openT = setTimeout(function () { present(false); }, 350);
     }
-    function close() { open = false; box.classList.remove('on'); setTimeout(function () { if (!open) box.style.display = 'none'; }, 260); }
-    function hide() { clearTimeout(openT); closeT = setTimeout(function () { if (open) close(); }, 900); }  // time to move the mouse across to the preview
+    function close() {
+      clearTimeout(openT); clearTimeout(closeT);
+      open = false; box.classList.remove('on'); setTimeout(function () { if (!open) box.style.display = 'none'; }, 260);
+      if (playing()) toFold();
+    }
+    function hide() { clearTimeout(openT); clearTimeout(closeT); closeT = setTimeout(function () { if (open) close(); }, 900); }  // time to move the mouse across to the preview
     if (desk.matches) {
       var hint = document.createElement('span');
       hint.className = 'dw-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = '▶';
@@ -861,9 +926,14 @@
     link.addEventListener('blur', hide);
     box.addEventListener('mouseenter', function () { clearTimeout(closeT); });
     box.addEventListener('mouseleave', hide);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { clearTimeout(openT); close(); } });
+    fold.addEventListener('click', close);
+    $('dwmOpen').addEventListener('click', function () { present(true); });
+    $('dwmPlay').addEventListener('click', function () { var b = button(); if (b) b.click(); setTimeout(draw, 60); });
+    $('dwmClose').addEventListener('click', function () { var b = button(); if (b && playing()) b.click(); unfold(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
     window.addEventListener('scroll', function () { if (open) place(); }, { passive: true });
     window.addEventListener('resize', function () { if (open) place(); });
+    setInterval(function () { if (open || folded) draw(); }, 400);
   })();
 </script>
 </body>
